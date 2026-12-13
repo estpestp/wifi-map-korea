@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
-import { Search, LocateFixed, Wifi, Plus, ShieldCheck, MapPin, Menu } from "lucide-react";
+import { Search, LocateFixed, Wifi, Plus, ShieldCheck, MapPin, Menu, LogOut } from "lucide-react";
+
+type SignedInUser = { email: string; name: string; picture: string };
 
 let mapsLibraryPromise: Promise<google.maps.MapsLibrary> | null = null;
 
@@ -33,6 +35,33 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [mapError, setMapError] = useState("");
+  const [signedInUser, setSignedInUser] = useState<SignedInUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : { authenticated: false })
+      .then((data) => {
+        if (!cancelled && data.authenticated && data.user) setSignedInUser(data.user as SignedInUser);
+      })
+      .catch(() => {
+        if (!cancelled) setAuthError("로그인 상태를 확인하지 못했습니다.");
+      })
+      .finally(() => {
+        if (!cancelled) setAuthLoading(false);
+      });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("login") === "failed") setAuthError("Google 로그인에 실패했습니다. 다시 시도해 주세요.");
+    if (params.has("login")) {
+      params.delete("login");
+      const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+      window.history.replaceState({}, "", cleanUrl);
+    }
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const element = mapElement.current;
@@ -91,6 +120,15 @@ export default function App() {
     window.alert("장소 검색 기능은 다음 단계에서 연결할 예정입니다.");
   };
 
+  const logout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      setSignedInUser(null);
+    } catch {
+      setAuthError("로그아웃에 실패했습니다. 다시 시도해 주세요.");
+    }
+  };
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -106,10 +144,20 @@ export default function App() {
         <nav className={menuOpen ? "nav open" : "nav"}>
           <a href="#map">지도</a>
           <a href="#guide">이용 안내</a>
-          <button className="login-button" onClick={() => window.alert("로그인 기능은 Supabase 연결 후 제공됩니다.")}>로그인</button>
+          {signedInUser ? (
+            <div className="account-menu">
+              <span className="account-name" title={signedInUser.email}>{signedInUser.name || signedInUser.email}</span>
+              <button className="login-button" onClick={logout}><LogOut size={14} /> 로그아웃</button>
+            </div>
+          ) : (
+            <button className="login-button" disabled={authLoading} onClick={() => { window.location.assign("/api/auth/google"); }}>
+              {authLoading ? "확인 중..." : "Google로 로그인"}
+            </button>
+          )}
         </nav>
         <button className="mobile-menu" aria-label="메뉴" onClick={() => setMenuOpen(!menuOpen)}><Menu /></button>
       </header>
+      {authError && <div className="auth-error" role="alert">{authError}</div>}
 
       <section className="workspace" id="map">
         <aside className="sidebar">
