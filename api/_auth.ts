@@ -27,14 +27,20 @@ function cookieValue(req: VercelRequest, name: string) {
   return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
 }
 
+function appendCookie(res: VercelResponse, cookie: string) {
+  const current = res.getHeader("Set-Cookie");
+  const values = Array.isArray(current) ? current.map(String) : current ? [String(current)] : [];
+  res.setHeader("Set-Cookie", [...values, cookie]);
+}
+
 export function setSessionCookie(res: VercelResponse, user: Omit<SessionUser, "exp">) {
   const payload = Buffer.from(JSON.stringify({ ...user, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7 })).toString("base64url");
   const value = payload + "." + sign(payload);
-  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`);
+  appendCookie(res, `${SESSION_COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`);
 }
 
 export function clearSessionCookie(res: VercelResponse) {
-  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+  appendCookie(res, `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
 }
 
 export function getSessionUser(req: VercelRequest): SessionUser | null {
@@ -54,11 +60,11 @@ export function getSessionUser(req: VercelRequest): SessionUser | null {
 }
 
 export function clearOAuthStateCookie(res: VercelResponse) {
-  res.setHeader("Set-Cookie", `${res.getHeader("Set-Cookie") ? String(res.getHeader("Set-Cookie")) + ", " : ""}wifi_map_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+  appendCookie(res, "wifi_map_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
 }
 
 export function setOAuthStateCookie(res: VercelResponse, state: string) {
-  res.setHeader("Set-Cookie", `wifi_map_oauth_state=${encodeURIComponent(state)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+  appendCookie(res, `wifi_map_oauth_state=${encodeURIComponent(state)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
 }
 
 export function getOAuthState(req: VercelRequest) {
