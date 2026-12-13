@@ -10,6 +10,7 @@ html, body, #root { width: 100%; min-width: 320px; min-height: 100%; margin: 0; 
 body { min-height: 100vh; }
 button, input { font: inherit; }
 button { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .65; }
 a { color: inherit; text-decoration: none; }
 .app-shell { width: 100%; min-height: 100vh; display: flex; flex-direction: column; background: #0b1220; overflow-x: clip; }
 .topbar { min-height: 76px; padding: 0 34px; display: flex; align-items: center; gap: 34px; border-bottom: 1px solid #1c2940; background: #0d1728; z-index: 500; }
@@ -22,7 +23,10 @@ a { color: inherit; text-decoration: none; }
 .search button, .login-button { border: 0; border-radius: 8px; padding: 9px 15px; color: #071426; background: #75b7ff; font-size: 12px; font-weight: 750; }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 25px; color: #a9b9d0; font-size: 13px; }
 .nav a:hover { color: white; }
-.nav .login-button { color: #dcecff; background: #1a2e49; border: 1px solid #304866; }
+.nav .login-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: #dcecff; background: #1a2e49; border: 1px solid #304866; }
+.account-menu { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.account-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #dce8f8; font-size: 12px; }
+.auth-error { padding: 9px 18px; color: #ffd1d1; background: #4b2028; border-bottom: 1px solid #79333d; text-align: center; font-size: 12px; }
 .mobile-menu { display: none; color: #dcecff; background: none; border: 0; }
 .workspace { width: 100%; flex: 1; min-height: 610px; display: grid; grid-template-columns: 370px minmax(0, 1fr); }
 .sidebar { min-width: 0; padding: 34px 28px 24px 34px; background: #0e192b; border-right: 1px solid #1c2940; }
@@ -56,6 +60,7 @@ footer { min-height: 43px; padding: 0 34px; display: flex; justify-content: spac
   .search { order: 3; flex-basis: 100%; max-width: none; }
   .nav { display: none; }
   .nav.open { position: absolute; top: 60px; right: 12px; display: flex; flex-direction: column; align-items: stretch; gap: 15px; padding: 18px; background: #14243a; border: 1px solid #304866; border-radius: 12px; }
+  .account-menu { flex-direction: column; align-items: stretch; }
   .mobile-menu { display: block; margin-left: auto; }
   .workspace { display: flex; flex-direction: column; min-height: 0; }
   .sidebar { padding: 25px 22px; border-right: 0; border-bottom: 1px solid #1c2940; }
