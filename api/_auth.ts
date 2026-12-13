@@ -44,6 +44,12 @@ export function clearSessionCookie(res: VercelResponse) {
   appendCookie(res, `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
 }
 
+export function getSessionToken(req: VercelRequest): string | null {
+  const token = cookieValue(req, SESSION_COOKIE);
+  if (!token || !getSessionUser(req)) return null;
+  return token;
+}
+
 export function getSessionUser(req: VercelRequest): SessionUser | null {
   try {
     const value = cookieValue(req, SESSION_COOKIE);
