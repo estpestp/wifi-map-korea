@@ -22,7 +22,8 @@ function sign(value: string) {
 }
 
 function cookieValue(req: VercelRequest, name: string) {
-  const raw = req.headers.cookie ?? "";
+  const cookieHeader = req.headers.cookie;
+  const raw = Array.isArray(cookieHeader) ? cookieHeader.join(";") : cookieHeader ?? "";
   const item = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(name + "="));
   return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
 }
