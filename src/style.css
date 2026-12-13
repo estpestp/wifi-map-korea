@@ -122,3 +122,20 @@ footer { min-height: 43px; padding: 0 34px; display: flex; justify-content: spac
   .modal-heading h2 { font-size: 20px; }
   footer { padding: 12px 16px; }
 }
+
+
+.ai-check-page { min-height: 100svh; padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #eaf2ff; background: radial-gradient(ellipse at top, #1a3553 0%, #0b1423 58%); }
+.ai-check-back { position: absolute; top: 24px; left: 26px; display: inline-flex; align-items: center; gap: 8px; color: #a8c4e3; text-decoration: none; font-size: 12px; }
+.ai-check-card { width: min(100%, 480px); padding: 38px; text-align: center; background: #101d30; border: 1px solid #2b425e; border-radius: 22px; box-shadow: 0 24px 80px #0006; }
+.ai-check-icon { width: 58px; height: 58px; margin: 0 auto 18px; display: grid; place-items: center; color: #8cc8ff; background: #1a3857; border-radius: 17px; }
+.ai-check-kicker { color: #7da9d4; font-size: 9px; font-weight: 800; letter-spacing: 1.6px; }
+.ai-check-card h1 { margin: 10px 0; font-size: 25px; letter-spacing: -.7px; }
+.ai-check-intro { margin: 0 auto; max-width: 330px; color: #9aabc3; font-size: 12px; line-height: 1.7; }
+.ai-check-actions { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ai-check-choice { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+.ai-choice-ai { color: #071426; background: #75b7ff; border: 1px solid #75b7ff; }
+.ai-choice-human { color: #c5d5e9; background: #1a2a40; border: 1px solid #344a65; }
+.ai-check-result { margin-top: 18px; padding: 13px; color: #b9f1d6; background: #12352f; border: 1px solid #28614f; border-radius: 9px; font-size: 12px; font-weight: 700; }
+.ai-result-bot { color: #b9dfff; background: #142f49; border-color: #315d82; }
+.ai-check-note { margin: 24px 0 0; color: #7288a5; font-size: 10px; line-height: 1.7; }
+@media (max-width: 520px) { .ai-check-page { padding: 18px; } .ai-check-back { top: 18px; left: 18px; } .ai-check-card { padding: 30px 20px; } .ai-check-card h1 { font-size: 22px; } .ai-check-actions { grid-template-columns: 1fr; } }
