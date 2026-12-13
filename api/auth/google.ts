@@ -2,7 +2,14 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomBytes } from "node:crypto";
 import { setOAuthStateCookie } from "../_auth.js";
 
-export default function handler(_req: VercelRequest, res: VercelResponse) {
+const canonicalHost = "wifi-map-korea-blackcode5.vercel.app";
+
+export default function handler(req: VercelRequest, res: VercelResponse) {
+  // Keep the OAuth state cookie and Google callback on the same canonical host.
+  if (req.headers.host !== canonicalHost) {
+    return res.redirect(302, `https://${canonicalHost}/api/auth/google`);
+  }
+
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) return res.status(500).send("Google 로그인 설정이 완료되지 않았습니다.");
 
