@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomBytes } from "node:crypto";
-import { setOAuthStateCookie } from "../_auth";
+import { setOAuthStateCookie } from "../_auth.js";
 
 export default function handler(_req: VercelRequest, res: VercelResponse) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
