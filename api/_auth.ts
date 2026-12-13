@@ -1,0 +1,66 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+
+export type SessionUser = {
+  sub: string;
+  email: string;
+  name: string;
+  picture: string;
+  exp: number;
+};
+
+const SESSION_COOKIE = "wifi_map_session";
+
+function sessionSecret() {
+  const secret = process.env.AUTH_SESSION_SECRET;
+  if (!secret) throw new Error("AUTH_SESSION_SECRET is not configured");
+  return secret;
+}
+
+function sign(value: string) {
+  return createHmac("sha256", sessionSecret()).update(value).digest("base64url");
+}
+
+function cookieValue(req: VercelRequest, name: string) {
+  const raw = req.headers.cookie ?? "";
+  const item = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(name + "="));
+  return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
+}
+
+export function setSessionCookie(res: VercelResponse, user: Omit<SessionUser, "exp">) {
+  const payload = Buffer.from(JSON.stringify({ ...user, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7 })).toString("base64url");
+  const value = payload + "." + sign(payload);
+  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`);
+}
+
+export function clearSessionCookie(res: VercelResponse) {
+  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+}
+
+export function getSessionUser(req: VercelRequest): SessionUser | null {
+  try {
+    const value = cookieValue(req, SESSION_COOKIE);
+    const [payload, signature] = value.split(".");
+    if (!payload || !signature) return null;
+    const expected = Buffer.from(sign(payload));
+    const received = Buffer.from(signature);
+    if (expected.length !== received.length || !timingSafeEqual(expected, received)) return null;
+    const user = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as SessionUser;
+    if (!user.sub || !user.email || !user.exp || user.exp <= Math.floor(Date.now() / 1000)) return null;
+    return user;
+  } catch {
+    return null;
+  }
+}
+
+export function clearOAuthStateCookie(res: VercelResponse) {
+  res.setHeader("Set-Cookie", `${res.getHeader("Set-Cookie") ? String(res.getHeader("Set-Cookie")) + ", " : ""}wifi_map_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+}
+
+export function setOAuthStateCookie(res: VercelResponse, state: string) {
+  res.setHeader("Set-Cookie", `wifi_map_oauth_state=${encodeURIComponent(state)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+}
+
+export function getOAuthState(req: VercelRequest) {
+  return cookieValue(req, "wifi_map_oauth_state");
+}
