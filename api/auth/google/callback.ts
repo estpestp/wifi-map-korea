@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { OAuth2Client } from "google-auth-library";
-import { clearOAuthStateCookie, getOAuthState, setSessionCookie } from "../../_auth";
+import { clearOAuthStateCookie, getOAuthState, setSessionCookie } from "../../_auth.js";
 
 const redirectUri = "https://wifi-map-korea-blackcode5.vercel.app/api/auth/google/callback";
 
