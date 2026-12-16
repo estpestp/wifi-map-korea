@@ -418,6 +418,16 @@ export default function App() {
         </div>
       </section>
 
+      <section className="ad-section" aria-label="광고 영역">
+        <div className="ad-slot">
+          <span className="ad-label">ADVERTISEMENT</span>
+          <div className="ad-placeholder">
+            <span className="ad-placeholder-title">광고 영역</span>
+            <span className="ad-placeholder-copy">Google AdSense 광고가 표시될 공간입니다.</span>
+          </div>
+        </div>
+      </section>
+
       <footer id="guide">
         <span>© 2026 WiFi Map Korea</span>
         <span>공개 게스트 Wi-Fi 전용 · 등록 정보는 관리자 승인 후 공개</span>
